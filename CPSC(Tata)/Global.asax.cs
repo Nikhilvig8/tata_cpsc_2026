@@ -60,7 +60,18 @@ namespace InputOutput
                     cookie.Path += "; SameSite=Lax";
                 }
             }
+
+            // Checkmarx "Missing_HSTS_Header": HSTS was only set declaratively (Web.config
+            // <customHeaders> plus a URL Rewrite outbound rule), which SAST does not see, and which
+            // depends on IIS modules being present. Emitted here in code for every response, so the
+            // policy is guaranteed regardless of IIS configuration. Browsers ignore it over plain
+            // HTTP, so sending it unconditionally is harmless (Cloudflare terminates TLS upstream, so
+            // Request.IsSecureConnection cannot be relied on to detect HTTPS here anyway).
+            response.Headers.Remove("Strict-Transport-Security");
+            response.Headers.Add("Strict-Transport-Security", HstsHeaderValue);
         }
+
+        private const string HstsHeaderValue = "max-age=31536000; includeSubDomains";
 
         // TEMPORARY: diagnosing the "Runtime Error - exception occurred while executing the
         // custom error page" seen in production. Application_Error is the true global catch-all -
