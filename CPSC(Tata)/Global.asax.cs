@@ -68,10 +68,9 @@ namespace InputOutput
             // HTTP, so sending it unconditionally is harmless (Cloudflare terminates TLS upstream, so
             // Request.IsSecureConnection cannot be relied on to detect HTTPS here anyway).
             response.Headers.Remove("Strict-Transport-Security");
-            response.Headers.Add("Strict-Transport-Security", HstsHeaderValue);
+            response.Headers.Add("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
         }
 
-        private const string HstsHeaderValue = "max-age=31536000; includeSubDomains";
 
         // TEMPORARY: diagnosing the "Runtime Error - exception occurred while executing the
         // custom error page" seen in production. Application_Error is the true global catch-all -
@@ -101,7 +100,7 @@ namespace InputOutput
                 Response.TrySkipIisCustomErrors = true;
                 // Checkmarx "Missing_HSTS_Header": Response.Clear() above drops headers already set, so the
                 // 404 page written below would go out without HSTS - set it again explicitly here.
-                Response.AddHeader("Strict-Transport-Security", HstsHeaderValue);
+                Response.AddHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
                 Response.ContentType = "text/html";
                 try { Response.WriteFile(Server.MapPath("~/NotFound.html")); }
                 catch { Response.Write("<h1>404 - Page not found</h1>"); }
